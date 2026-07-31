@@ -49,7 +49,7 @@ func CreateUser(c fiber.Ctx) error {
 	//Take the data from the HTTP request(Bruno request) and put it in my users struct
 	//C. - Means current HTTP request and response
 	//Bind-Convert incoming json request data into Go values para masabtan ang JSON nag serve as interpreter
-	//Body - Kuhaon ang request body ug i bind sa user struct
+	//Body - Kuhaon ang request body ug i bind sa users struct
 	if err := c.Bind().Body(&users); err != nil {
 		return c.Status(400).JSON(fiber.Map{
 			"errors": "Invalid request body",
@@ -80,7 +80,6 @@ func UpdateUser(c fiber.Ctx) error {
 	}
 
 	var updatedUser models.User
-	//Bind if dli readable
 	if err := c.Bind().Body(&updatedUser); err != nil {
 		return c.Status(400).JSON(fiber.Map{
 			"error": "Invalid request body",
@@ -142,6 +141,16 @@ func PatchUser(c fiber.Ctx) error {
 	//Take the string value stored at patch.Name and assign it to users.Name.
 	//patch.Name != nil → User did send "name" → update the name, even if it's ""
 	//"If the client provided a name, get the actual string from the pointer and update the user's name.
+	//* dereferrence a pointer get the actual value stored at this pointer
+
+	//------Pointers------:
+	// name := "Marvin",
+	// pointer := &name
+	// & - means give me the address of name
+	// *pointer - used to get the value stored at the address which is marvin
+	//users.Name  → string
+	//patch.Name  → *string (pointer to string)
+
 	if patch.Name != nil {
 		users.Name = *patch.Name
 	}
@@ -171,32 +180,6 @@ func PatchUser(c fiber.Ctx) error {
 		"message": "user updated Succesfully",
 		"user":    users,
 	})
-
-	// for i := range data.Users {
-	// 	if data.Users[i].ID == id {
-
-	// 		if patch.Name != nil {
-	// 			data.Users[i].Name = *patch.Name
-	// 		}
-
-	// 		if patch.Address != nil {
-	// 			data.Users[i].Address = *patch.Address
-	// 		}
-
-	// 		if patch.Age != nil {
-	// 			data.Users[i].Age = *patch.Age
-	// 		}
-
-	// 		if patch.Height != nil {
-	// 			data.Users[i].Height = *patch.Height
-	// 		}
-
-	// 		return c.JSON(fiber.Map{
-	// 			"message": "User updated successfully",
-	// 			"user":    data.Users[i],
-	// 		})
-	// 	}
-	// }
 
 }
 
